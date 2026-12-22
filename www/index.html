@@ -761,10 +761,14 @@
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div>
             <label class="field-label">Gemini 모델 (월 $20 이하 최적화)</label>
-            <select class="text-field" id="modelSelect">
+            <select class="text-field" id="modelSelect" onchange="document.getElementById('customModelWrap').style.display = this.value === 'custom' ? 'block' : 'none';">
               <option value="gemini-2.5-flash">gemini-2.5-flash (추천 · 초저비용/고속)</option>
               <option value="gemini-2.0-flash">gemini-2.0-flash (저비용/고속)</option>
+              <option value="custom">직접 입력...</option>
             </select>
+            <div id="customModelWrap" style="display:none; margin-top:5px;">
+              <input type="text" class="text-field" id="customModelInput" placeholder="예: gemini-2.5-flash-lite" />
+            </div>
           </div>
           <div>
             <label class="field-label">아이 이름 / 애칭 (선택)</label>
@@ -786,7 +790,11 @@
           • 매일 30분 대화 시 예상 월 비용: <strong>약 $0.5 ~ $2.0</strong> (예산 $20 이내 안정 유지)
         </div>
       </div>
+      <div class="modal-body" style="padding-top:0;">
+        <div id="apiTestResult" style="display:none; padding:8px 10px; border-radius:8px; font-size:12px; line-height:1.5;"></div>
+      </div>
       <div class="modal-footer">
+        <button class="btn" onclick="testGeminiConnection()">🔌 연결 테스트</button>
         <button class="btn" onclick="closeModal('apiModal')">닫기</button>
         <button class="btn btn-primary" onclick="saveSettings()">저장하고 적용</button>
       </div>
@@ -854,22 +862,54 @@ const PERSONAS = {
   }
 };
 
+function safeGetStorage(key, fallback = '') {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v;
+  } catch (e) {
+    return fallback;
+  }
+}
+function safeSetStorage(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+function safeJsonStorage(key, fallback) {
+  try {
+    const raw = safeGetStorage(key, '');
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+window.addEventListener('error', (e) => {
+  const box = document.getElementById('chatMessages');
+  if (box && e && e.message) {
+    const div = document.createElement('div');
+    div.className = 'msg system-note';
+    div.style.background = '#FFE4E6';
+    div.style.color = '#9F1239';
+    div.textContent = '⚠️ 화면 오류: ' + e.message;
+    box.appendChild(div);
+  }
+});
+
 let state = {
-  grade: localStorage.getItem('et_grade') || 'g2',
-  weekIdx: parseInt(localStorage.getItem('et_weekIdx') || '0', 10),
-  dayIdx: parseInt(localStorage.getItem('et_dayIdx') || '0', 10),
+  grade: safeGetStorage('et_grade', 'g2'),
+  weekIdx: parseInt(safeGetStorage('et_weekIdx', '0'), 10) || 0,
+  dayIdx: parseInt(safeGetStorage('et_dayIdx', '0'), 10) || 0,
   stage: 0,
   hidePron: false,
   showStoryKo: true,
   hideSpellWord: false,
   traceWord: '',
-  wordStatus: JSON.parse(localStorage.getItem('et_word_status') || '{}'),
-  completedDays: JSON.parse(localStorage.getItem('et_completed_days') || '{}'),
-  struggled: JSON.parse(localStorage.getItem('et_struggled') || '[]'),
-  apiKey: localStorage.getItem('gemini_api_key') || '',
-  model: localStorage.getItem('gemini_model') || 'gemini-2.5-flash',
-  persona: localStorage.getItem('et_persona') || 'friendly',
-  childName: localStorage.getItem('et_child_name') || '',
+  wordStatus: safeJsonStorage('et_word_status', {}),
+  completedDays: safeJsonStorage('et_completed_days', {}),
+  struggled: safeJsonStorage('et_struggled', []),
+  apiKey: safeGetStorage('gemini_api_key', ''),
+  model: safeGetStorage('gemini_model', 'gemini-2.5-flash'),
+  persona: safeGetStorage('et_persona', 'friendly'),
+  childName: safeGetStorage('et_child_name', ''),
   autoTts: true,
   sttLang: 'en-US',
   chatHistory: [],
@@ -1491,37 +1531,85 @@ function clearCanvas() {
   if (c) drawFourLines(c.getContext('2d'), c.width, c.height);
 }
 
-// ================= SPEECH (SMART BILINGUAL TTS & STT) =================
+// ================= SPEECH (NATIVE ANDROID BRIDGE + WEB FALLBACK) =================
+function hasAndroidBridge() {
+  return !!(window.AndroidBridge && typeof window.AndroidBridge.speakSegments === 'function');
+}
+
+function stripEmojis(text) {
+  // Safe ES5-compatible surrogate-pair + symbol stripping (no /u flag range errors)
+  return String(text || '')
+    .replace(/[*#_`~]/g, '')
+    .replace(/(?:[\uD83C-\uDBFF][\uDC00-\uDFFF])|[\u2600-\u27BF\u2B50\uFE0F\u200D]/g, '')
+    .trim();
+}
+
+function buildSpeechSegments(text) {
+  const clean = stripEmojis(text);
+  const raw = clean.match(/[A-Za-z][A-Za-z0-9\s,'!?.:-]+|[^A-Za-z]+/g) || [clean];
+  const segs = [];
+  raw.forEach(part => {
+    const t = part.trim();
+    if (!t) return;
+    const isEn = /[A-Za-z]{2,}/.test(t) && !/[가-힣]/.test(t);
+    segs.push({ lang: isEn ? 'en-US' : 'ko-KR', text: t });
+  });
+  return segs;
+}
+
 function speakEn(text) {
+  const clean = stripEmojis(text);
+  if (!clean) return;
+  const rate = parseFloat(document.getElementById('ttsRate').value || '0.9');
+  if (hasAndroidBridge()) {
+    try {
+      window.AndroidBridge.speakSegments(JSON.stringify([{ lang: 'en-US', text: clean }]), rate);
+      return;
+    } catch (e) {}
+  }
   if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[*#_`~]/g, ''));
-  u.lang = 'en-US';
-  u.rate = parseFloat(document.getElementById('ttsRate').value || '0.9');
-  window.speechSynthesis.speak(u);
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'en-US';
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
 }
 
 function speakBilingual(text) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const clean = text.replace(/[*#_`~]/g, '').replace(/[😀-🙏🎯⭐💡👏🦊👩‍🏫📘📗]/g, '');
-  // Split into Korean vs English chunks for natural pronunciation
-  const segments = clean.match(/[A-Za-z][A-Za-z0-9\s,'!?.:-]+|[^A-Za-z]+/g) || [clean];
+  const segs = buildSpeechSegments(text);
+  if (!segs.length) return;
   const rate = parseFloat(document.getElementById('ttsRate').value || '0.9');
-  segments.forEach(seg => {
-    const t = seg.trim();
-    if (!t) return;
-    const u = new SpeechSynthesisUtterance(t);
-    const isEn = /[A-Za-z]{2,}/.test(t) && !/[가-힣]/.test(t);
-    u.lang = isEn ? 'en-US' : 'ko-KR';
-    u.rate = isEn ? rate : Math.min(1.05, rate + 0.1);
-    window.speechSynthesis.speak(u);
-  });
+  if (hasAndroidBridge()) {
+    try {
+      window.AndroidBridge.speakSegments(JSON.stringify(segs), rate);
+      return;
+    } catch (e) {}
+  }
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    segs.forEach(seg => {
+      const u = new SpeechSynthesisUtterance(seg.text);
+      u.lang = seg.lang;
+      u.rate = seg.lang === 'en-US' ? rate : Math.min(1.05, rate + 0.1);
+      window.speechSynthesis.speak(u);
+    });
+  } catch (e) {}
 }
 
 function toggleAutoTts() {
   state.autoTts = !state.autoTts;
   document.getElementById('autoTtsBtn').textContent = state.autoTts ? '🔊 자동읽기 ON' : '🔇 자동읽기 OFF';
+  if (!state.autoTts) {
+    if (hasAndroidBridge() && window.AndroidBridge.stopSpeak) {
+      try { window.AndroidBridge.stopSpeak(); } catch (e) {}
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
 }
 function toggleSttLang() {
   state.sttLang = state.sttLang === 'en-US' ? 'ko-KR' : 'en-US';
@@ -1529,9 +1617,53 @@ function toggleSttLang() {
 }
 
 let recognition = null, isListening = false;
+
+window.__onNativeSttState = function(listening) {
+  isListening = (listening === 'true' || listening === true);
+  const btn = document.getElementById('micBtn');
+  if (btn) btn.classList.toggle('listening', isListening);
+};
+
+window.__onNativeSttResult = function(txt) {
+  isListening = false;
+  const btn = document.getElementById('micBtn');
+  if (btn) btn.classList.remove('listening');
+  if (txt && txt.trim()) {
+    document.getElementById('chatInput').value = txt;
+    sendMessage(txt);
+  }
+};
+
+window.__onNativeSttError = function(code) {
+  isListening = false;
+  const btn = document.getElementById('micBtn');
+  if (btn) btn.classList.remove('listening');
+  const map = {
+    permission: '마이크 권한이 필요해요. 태블릿 설정 → 앱 → AI영어튜터 → 권한 → 마이크를 허용해 주세요.',
+    unavailable: '이 태블릿에 음성 인식 서비스(Google 앱 등)가 꺼져 있거나 없어요. 키보드로 입력해 주세요.',
+    no_match: '잘 듣지 못했어요. 다시 한 번 크게 말해 볼까요?',
+    network: '음성 인식에 인터넷 연결이 필요해요.'
+  };
+  addSystemNote('🎤 ' + (map[code] || ('음성 인식 알림: ' + code)));
+};
+
 function toggleMic() {
+  // Prefer native Android speech recognition inside APK
+  if (hasAndroidBridge() && typeof window.AndroidBridge.startListening === 'function') {
+    if (isListening) {
+      try { window.AndroidBridge.stopListening(); } catch (e) {}
+    } else {
+      try { window.AndroidBridge.startListening(state.sttLang); }
+      catch (e) { window.__onNativeSttError('unavailable'); }
+    }
+    return;
+  }
+
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Chrome 또는 Safari 브라우저에서 음성 인식을 지원합니다.'); return; }
+  if (!SR) {
+    addSystemNote('🎤 이 환경에서는 음성 인식을 지원하지 않아요. 키보드로 입력하거나 최신 Chrome/Safari를 사용해 주세요.');
+    return;
+  }
   if (isListening && recognition) { recognition.stop(); return; }
   recognition = new SR();
   recognition.lang = state.sttLang;
@@ -1687,20 +1819,93 @@ async function sendMessage(overrideText) {
   if (state.autoTts) speakBilingual(reply);
 }
 
+function buildGenConfig(maxTokens) {
+  const cfg = { temperature: 0.75, maxOutputTokens: maxTokens };
+  // Disable thinking tokens on Gemini 2.5 models so they don't consume maxOutputTokens or add cost
+  if (String(state.model || '').includes('2.5')) {
+    cfg.thinkingConfig = { thinkingBudget: 0 };
+  }
+  return cfg;
+}
+
+function extractGeminiText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const text = parts
+    .filter(p => !p.thought && typeof p.text === 'string')
+    .map(p => p.text)
+    .join('')
+    .trim();
+  return text;
+}
+
+function formatApiError(status, msg) {
+  const m = String(msg || '');
+  if (status === 400 && m.toLowerCase().includes('api key')) return 'API 키가 올바르지 않습니다. 복사한 키 앞뒤 공백 없이 다시 입력해 주세요.';
+  if (status === 403) return 'API 키 권한 오류입니다. Google AI Studio에서 키 제한 설정을 확인해 주세요.';
+  if (status === 404) return `선택한 모델(${state.model})을 찾을 수 없습니다. 설정에서 다른 모델을 선택하거나 직접 입력해 주세요.`;
+  if (status === 429) return '요청 한도 또는 결제(할당량)가 초과되었습니다. 잠시 후 다시 시도해 주세요.';
+  return m || `HTTP ${status}`;
+}
+
 async function callGemini() {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       system_instruction: { parts: [{ text: buildSystemPrompt() }] },
       contents: state.chatHistory,
-      generationConfig: { temperature: 0.75, maxOutputTokens: 200 }
+      generationConfig: buildGenConfig(400)
     })
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || '다시 한 번 천천히 말해 줄래?';
+  if (!res.ok) throw new Error(formatApiError(res.status, data.error?.message));
+  return extractGeminiText(data) || '다시 한 번 천천히 말해 줄래?';
+}
+
+async function testGeminiConnection() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const selModel = document.getElementById('modelSelect').value;
+  const model = selModel === 'custom' ? document.getElementById('customModelInput').value.trim() : selModel;
+  const box = document.getElementById('apiTestResult');
+  box.style.display = 'block';
+  if (!key) {
+    box.style.background = '#FEF3C7'; box.style.color = '#92400E';
+    box.textContent = 'API 키를 먼저 입력해 주세요. (비워두면 무료 체험 모드로 동작합니다.)';
+    return;
+  }
+  if (!model) {
+    box.style.background = '#FFE4E6'; box.style.color = '#9F1239';
+    box.textContent = '모델 이름을 입력해 주세요.';
+    return;
+  }
+  box.style.background = '#EEF2FF'; box.style.color = '#3730A3';
+  box.textContent = '연결 확인 중...';
+  try {
+    const cfg = { temperature: 0, maxOutputTokens: 32 };
+    if (model.includes('2.5')) cfg.thinkingConfig = { thinkingBudget: 0 };
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: 'Say hi in one word.' }] }],
+        generationConfig: cfg
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      box.style.background = '#FFE4E6'; box.style.color = '#9F1239';
+      box.textContent = '❌ 연결 실패: ' + (data.error?.message || ('HTTP ' + res.status));
+      return;
+    }
+    const txt = extractGeminiText(data) || 'OK';
+    box.style.background = '#D1FAE5'; box.style.color = '#065F46';
+    box.textContent = `✅ 연결 성공! (${model}) 선생님 응답: "${txt}" — 아래 [저장하고 적용]을 눌러 주세요.`;
+  } catch (err) {
+    box.style.background = '#FFE4E6'; box.style.color = '#9F1239';
+    box.textContent = '❌ 네트워크 오류: ' + err.message + ' (태블릿 와이파이/인터넷 연결을 확인해 주세요.)';
+  }
 }
 
 function demoReply(userText) {
@@ -1749,9 +1954,20 @@ function updateTeacherUI() {
 function openModal(id) {
   if (id === 'apiModal') {
     document.getElementById('apiKeyInput').value = state.apiKey;
-    document.getElementById('modelSelect').value = state.model;
+    const sel = document.getElementById('modelSelect');
+    const customWrap = document.getElementById('customModelWrap');
+    const customInput = document.getElementById('customModelInput');
+    if (state.model === 'gemini-2.5-flash' || state.model === 'gemini-2.0-flash') {
+      sel.value = state.model;
+      customWrap.style.display = 'none';
+    } else {
+      sel.value = 'custom';
+      customWrap.style.display = 'block';
+      customInput.value = state.model;
+    }
     document.getElementById('personaSelect').value = state.persona;
     document.getElementById('childNameInput').value = state.childName;
+    document.getElementById('apiTestResult').style.display = 'none';
   } else if (id === 'struggleModal') {
     renderStruggleModal();
   }
@@ -1761,13 +1977,14 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 function saveSettings() {
   state.apiKey = document.getElementById('apiKeyInput').value.trim();
-  state.model = document.getElementById('modelSelect').value;
+  const selModel = document.getElementById('modelSelect').value;
+  state.model = (selModel === 'custom' ? document.getElementById('customModelInput').value.trim() : selModel) || 'gemini-2.5-flash';
   state.persona = document.getElementById('personaSelect').value;
   state.childName = document.getElementById('childNameInput').value.trim();
-  localStorage.setItem('gemini_api_key', state.apiKey);
-  localStorage.setItem('gemini_model', state.model);
-  localStorage.setItem('et_persona', state.persona);
-  localStorage.setItem('et_child_name', state.childName);
+  safeSetStorage('gemini_api_key', state.apiKey);
+  safeSetStorage('gemini_model', state.model);
+  safeSetStorage('et_persona', state.persona);
+  safeSetStorage('et_child_name', state.childName);
   state.chatHistory = [];
   updateTeacherUI();
   closeModal('apiModal');
@@ -1830,19 +2047,37 @@ async function handleInstallClick() {
   if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
   else openModal('installModal');
 }
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+const isNativeApk = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) || hasAndroidBridge();
+
+if ('serviceWorker' in navigator) {
+  if (isNativeApk) {
+    // Prevent stale cache inside Capacitor APK
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+  } else if (location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
 }
 
-// Hide PWA install button when running inside installed Android APK
-if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+// Hide PWA install button inside installed Android APK
+if (isNativeApk) {
   const instBtn = document.querySelector('button[onclick="handleInstallClick()"]');
   if (instBtn) instBtn.style.display = 'none';
 }
 
-// INIT
-renderAll();
-greetCurrentDay();
+// INIT with safety guard in case curriculum.js failed to load
+if (!window.CURRICULUM_DATA || !window.CURRICULUM_DATA.g2 || !window.CURRICULUM_DATA.g3) {
+  const wb = document.getElementById('workbookBody');
+  if (wb) {
+    wb.innerHTML = '<div class="wb-section" style="border-color:#F43F5E; background:#FFF1F2; color:#9F1239; line-height:1.6;">' +
+      '<strong>⚠️ 교재 데이터(curriculum.js)를 불러오지 못했습니다.</strong><br/>' +
+      'GitHub에 올릴 때 <code>www/curriculum.js</code> 파일이 <code>www/index.html</code>과 같은 폴더에 있는지 확인한 뒤 다시 빌드해 주세요.' +
+      '</div>';
+  }
+  addSystemNote('교재 파일(curriculum.js) 누락을 감지했어요.');
+} else {
+  renderAll();
+  greetCurrentDay();
+}
 </script>
 </body>
 </html>
