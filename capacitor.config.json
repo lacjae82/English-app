@@ -1,0 +1,11 @@
+{
+  "appId": "com.aienglishtutor.workbook",
+  "appName": "AI영어튜터",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

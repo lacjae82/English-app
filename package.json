@@ -1,0 +1,17 @@
+{
+  "name": "ai-english-tutor-tablet",
+  "version": "1.0.0",
+  "description": "초등 2·3학년 1개월 AI 영어 튜터 태블릿 앱 (Gemini API)",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

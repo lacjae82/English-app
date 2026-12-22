@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AI영어튜터" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>AI 영어 튜터 · 1개월 워크북 (초2·초3)</title>
+  <script src="./curriculum.js"></script>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-light: #EEF2FF;
+      --primary-dark: #3730A3;
+      --accent: #F59E0B;
+      --accent-light: #FEF3C7;
+      --green: #10B981;
+      --green-light: #D1FAE5;
+      --rose: #F43F5E;
+      --rose-light: #FFE4E6;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+    }
+    .brand-badge {
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900;
+    }
+    .grade-switch {
+      display: flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .grade-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .grade-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79,70,229,0.25);
+    }
+    .stage-bar {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .stage-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .stage-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #F1F5F9;
+    }
+    .pill.cost { background: var(--green-light); color: #065F46; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+
+    /* Main split */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 10px;
+      padding: 10px;
+      overflow: hidden;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .panel-header {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FAFBFF;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 1-Month Curriculum Navigator */
+    .nav-strip {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .week-row, .day-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      align-items: center;
+    }
+    .week-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .week-tab.active {
+      background: #1E293B;
+      color: #fff;
+      border-color: #1E293B;
+    }
+    .day-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .day-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .day-tab.weekend { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .day-tab.weekend.active { background: #D97706; color: #fff; border-color: #D97706; }
+    .done-dot {
+      color: #10B981;
+      font-weight: 900;
+    }
+    .day-tab.active .done-dot { color: #A7F3D0; }
+
+    /* Workbook cards */
+    .wb-section {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+    .wb-section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #F1F5F9;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Review & Quiz Grids */
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 8px;
+    }
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .review-q { font-size: 13px; font-weight: 700; }
+    .mini-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      font-size: 13px;
+      outline: none;
+    }
+    .mini-input.ok { background: var(--green-light); border-color: var(--green); color: #065F46; font-weight: 700; }
+    .mini-input.no { background: var(--rose-light); border-color: var(--rose); }
+    .choice-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .choice-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .choice-btn.ok { background: var(--green-light); border-color: var(--green); color: #065F46; }
+    .choice-btn.no { background: var(--rose-light); border-color: var(--rose); color: #9F1239; }
+
+    /* Grade 2 Letters, Blends, Chant */
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .letter-card {
+      background: var(--primary-light);
+      border: 1px solid #C7D2FE;
+      border-radius: 11px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .big-letter {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--primary);
+      min-width: 60px;
+      text-align: center;
+      background: #fff;
+      border-radius: 9px;
+      padding: 5px;
+    }
+    .note-box {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      color: #0369A1;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .blend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .blend-chip {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #065F46;
+      cursor: pointer;
+      text-align: center;
+    }
+    .chant-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.7;
+      color: #92400E;
+    }
+
+    /* Grade 3 Story */
+    .story-box {
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .story-pair {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed #DDD6FE;
+    }
+    .story-pair:last-child { border-bottom: none; padding-bottom: 0; }
+    .story-en { font-size: 15.5px; line-height: 1.65; font-weight: 600; }
+    .story-ko { font-size: 13px; color: #475569; margin-top: 2px; }
+    .story-ko.hidden { display: none; }
+    .story-target {
+      background: #FEF08A;
+      color: #854D0E;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      border-bottom: 2px solid #EAB308;
+    }
+
+    /* Word Cards */
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 9px;
+    }
+    .word-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .word-card.mastered { border-color: var(--green); background: #F0FDF4; }
+    .word-card.helped { border-color: var(--accent); background: #FFFBEB; }
+    .word-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+    .word-en { font-size: 17px; font-weight: 900; color: var(--primary-dark); }
+    .word-pron {
+      font-size: 11.5px;
+      color: #4F46E5;
+      background: var(--primary-light);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .word-pron.masked { background: #E2E8F0; color: transparent; user-select: none; }
+    .word-ko { font-size: 13.5px; font-weight: 700; }
+    .word-ex-en { font-size: 12.5px; color: #334155; font-weight: 600; background: #F8FAFC; padding: 5px 7px; border-radius: 6px; cursor: pointer; }
+    .word-ex-ko { font-size: 11.5px; color: var(--muted); padding-left: 3px; }
+    .word-actions { display: flex; gap: 4px; margin-top: 3px; }
+    .check-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .check-btn.active-star { background: var(--green); color: #fff; border-color: var(--green); }
+    .check-btn.active-help { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Writing Canvas */
+    .canvas-wrap {
+      position: relative;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      touch-action: none;
+    }
+    canvas#writeCanvas { display: block; width: 100%; height: 140px; cursor: crosshair; }
+
+    /* Weekend Tables */
+    table.wb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.wb-table th, table.wb-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    table.wb-table th { background: #F1F5F9; font-weight: 800; font-size: 12px; }
+
+    /* Chat Panel */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: #F8FAFC;
+    }
+    .msg {
+      max-width: 89%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.system-note {
+      align-self: center;
+      max-width: 95%;
+      background: #EEF2FF;
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .msg-speak-btn {
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: none;
+      border-radius: 6px;
+      padding: 3px 7px;
+      cursor: pointer;
+    }
+    .quick-prompts {
+      padding: 7px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      background: #fff;
+    }
+    .quick-chip {
+      white-space: nowrap;
+      border: 1px solid #C7D2FE;
+      background: #EEF2FF;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-input-bar {
+      padding: 9px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-input {
+      flex: 1;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--primary); }
+    .mic-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--rose);
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .mic-btn.listening { animation: pulse 1s infinite; background: #DC2626; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); }
+      70% { box-shadow: 0 0 0 11px rgba(220,38,38,0); }
+      100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .modal-body {
+      padding: 15px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 13px;
+    }
+    .modal-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+    input.text-field, select.text-field {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    label.field-label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 12.5px; }
+    .helper-text { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">ABC</div>
+      <span>AI 영어 튜터 · 1개월</span>
+    </div>
+
+    <div class="grade-switch">
+      <button class="grade-btn active" id="btnG2" onclick="switchGrade('g2')">초2 알파벳 (4주)</button>
+      <button class="grade-btn" id="btnG3" onclick="switchGrade('g3')">초3 단어·이야기 (4주)</button>
+    </div>
+
+    <div class="stage-bar">
+      <button class="stage-btn active" data-stage="0" onclick="selectStage(0)">1. 워밍업(5분)</button>
+      <button class="stage-btn" data-stage="1" onclick="selectStage(1)">2. 핵심학습(10분)</button>
+      <button class="stage-btn" data-stage="2" onclick="selectStage(2)">3. AI대화(10분)</button>
+      <button class="stage-btn" data-stage="3" onclick="selectStage(3)">4. 마무리(5분)</button>
+    </div>
+
+    <div class="header-actions">
+      <div class="pill">
+        <span id="timerText">30:00</span>
+        <button class="btn btn-sm" id="timerToggleBtn" onclick="toggleTimer()">시작</button>
+      </div>
+      <div class="pill cost" id="costPill" title="매일 30분 Gemini Flash 사용 시 예상 월 비용">월 예상 ~$0.90</div>
+      <button class="btn" onclick="openModal('apiModal')">⚙️ API·선생님 설정</button>
+      <button class="btn btn-primary" onclick="handleInstallClick()">📲 앱 설치</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: 1-Month Interactive Workbook -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title" id="wbTitle">📗 Day 01 · 월요일 · Aa + Bb</div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="togglePronBtn" onclick="togglePron()">🙈 발음 가리기</button>
+          <button class="btn btn-sm" id="toggleStoryKoBtn" onclick="toggleStoryKo()">👁️ 해석 보기</button>
+          <button class="btn btn-sm" onclick="openModal('struggleModal')">📌 어려운 단어 (<span id="struggleCount">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- 4 Weeks x 7 Days Navigator -->
+      <div class="nav-strip">
+        <div class="week-row" id="weekRow"></div>
+        <div class="day-row" id="dayRow"></div>
+      </div>
+
+      <div class="panel-body" id="workbookBody"></div>
+    </section>
+
+    <!-- RIGHT: Gemini AI Educator Chat -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span id="teacherAvatar">👩‍🏫</span>
+          <span id="teacherName">다정한 영어 선생님</span>
+          <span class="tag" id="apiModeTag">체험 모드</span>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <select id="ttsRate" class="btn btn-sm" title="읽기 속도">
+            <option value="0.75">천천히 0.75x</option>
+            <option value="0.9" selected>보통 0.9x</option>
+            <option value="1.0">원어민 1.0x</option>
+          </select>
+          <button class="btn btn-sm" id="autoTtsBtn" onclick="toggleAutoTts()">🔊 자동읽기 ON</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="quick-prompts" id="quickPrompts"></div>
+
+      <div class="chat-input-bar">
+        <button class="btn btn-sm" id="sttLangBtn" onclick="toggleSttLang()" title="음성 인식 언어 전환">EN</button>
+        <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="눌러서 말하기">🎤</button>
+        <input type="text" class="chat-input" id="chatInput" placeholder="영어나 한국어로 말하거나 입력해 보세요..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="btn btn-primary" onclick="sendMessage()">전송</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: API & Teacher Persona Settings -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>⚙️ Gemini API 및 AI 선생님 설정</span>
+        <button class="btn btn-sm" onclick="closeModal('apiModal')">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label">Google Gemini API Key</label>
+          <input type="password" class="text-field" id="apiKeyInput" placeholder="AIzaSy... (비워두면 무료 체험 모드로 동작)" />
+          <p class="helper-text" style="margin-top:3px;">키는 현재 태블릿 브라우저(localStorage)에만 저장되며 외부 서버로 전송되지 않습니다.</p>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="field-label">Gemini 모델 (월 $20 이하 최적화)</label>
+            <select class="text-field" id="modelSelect">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (추천 · 초저비용/고속)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (저비용/고속)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">아이 이름 / 애칭 (선택)</label>
+            <input type="text" class="text-field" id="childNameInput" placeholder="예: 지우, 민준 (비워두면 '친구')" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">AI 선생님 스타일 (교육 페르소나)</label>
+          <select class="text-field" id="personaSelect">
+            <option value="friendly">👩‍🏫 다정한 영어 선생님 — 칭찬과 힌트로 천천히 이끌어 줘요 (기본)</option>
+            <option value="playful">🦊 장난꾸러기 영어 친구 — 수수께끼·역할극·박수 놀이로 신나게 배워요</option>
+            <option value="phonics">🎯 꼼꼼한 발음 코치 — 입 모양·글자 이름과 소리·문장 억양을 친절히 짚어줘요</option>
+          </select>
+        </div>
+        <div style="background:#F0FDF4; border:1px solid #BBF7D0; padding:10px; border-radius:10px; font-size:12px; color:#166534; line-height:1.6;">
+          <strong>💡 월 $20 이하 비용 최적화 구조 적용됨:</strong><br/>
+          • 기기 내장 무료 STT/TTS 사용 (음성 API 비용 $0)<br/>
+          • 학습 단계(1~4) 및 날짜 변경 시 대화 컨텍스트 자동 압축<br/>
+          • 매일 30분 대화 시 예상 월 비용: <strong>약 $0.5 ~ $2.0</strong> (예산 $20 이내 안정 유지)
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('apiModal')">닫기</button>
+        <button class="btn btn-primary" onclick="saveSettings()">저장하고 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Struggled Words -->
+  <div class="modal-backdrop" id="struggleModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>📌 어려운 단어 복습함 (다음 수업·일주일 뒤 재출제)</span>
+        <button class="btn btn-sm" onclick="closeModal('struggleModal')">닫기</button>
+      </div>
+      <div class="modal-body" id="struggleListBody"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="clearStruggled()">목록 비우기</button>
+        <button class="btn btn-primary" onclick="startStruggledQuiz()">AI 선생님과 복습 퀴즈하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Install Guide -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>📲 태블릿에 앱으로 설치하기</span>
+        <button class="btn btn-sm" onclick="closeModal('installModal')">닫기</button>
+      </div>
+      <div class="modal-body" style="line-height:1.7;">
+        <p><strong>1. 갤럭시탭 (안드로이드 Chrome / 삼성 인터넷)</strong><br/>
+        주소창 오른쪽 메뉴(⋮) → <strong>「앱 설치」</strong> 또는 <strong>「홈 화면에 추가」</strong>를 누르면 일반 앱처럼 전체 화면으로 설치됩니다.</p>
+        <p><strong>2. 아이패드 (iPadOS Safari)</strong><br/>
+        상단 공유 버튼(⬆️) → <strong>「홈 화면에 추가」</strong>를 누르면 바탕화면에 앱 아이콘이 생성됩니다.</p>
+        <p class="helper-text">※ 동봉된 <code>설치_및_사용안내.txt</code>에 Netlify Drop(1분 무료 배포) 및 APK 변환 방법이 자세히 적혀 있습니다.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('installModal')">확인</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STAGES = [
+  { name: '1. 워밍업·기억 꺼내기', min: 5, guide: '어제 배운 단어나 소리를 회상하도록 1개씩 묻고, 정답을 바로 말하지 말고 첫소리나 뜻 힌트를 주세요.' },
+  { name: '2. 핵심 학습 (소리·이야기·단어)', min: 10, guide: '초2는 글자 이름과 대표 소리·박수 챈트·소리 합치기를, 초3은 오늘의 이야기 문장과 10개 표제어를 한 문장씩 함께 읽고 뜻을 익혀요.' },
+  { name: '3. AI와 일상 영어 대화', min: 10, guide: '오늘 배운 단어와 생활 예문을 활용해 아이와 자연스럽게 묻고 답해요. 아이가 말한 내용을 칭찬하고 친절히 확장해 주세요.' },
+  { name: '4. 마무리 회상 점검', min: 5, guide: '오늘 배운 핵심 단어 중 3개를 아이가 도움 없이 혼자 말해보도록 유도하고, 오늘의 노력을 크게 칭찬하며 마무리해요.' }
+];
+
+const PERSONAS = {
+  friendly: {
+    avatar: '👩‍🏫',
+    name: '다정한 영어 선생님',
+    prompt: '당신은 한국 초등학생을 진심으로 아끼는 다정하고 인내심 깊은 영어 선생님입니다. 아이가 조금 틀리거나 머뭇거려도 절대 재촉하지 않고, 따뜻한 칭찬과 작은 힌트(첫소리, 뜻 연상)로 스스로 답을 찾도록 이끌어 주세요.'
+  },
+  playful: {
+    avatar: '🦊',
+    name: '장난꾸러기 영어 친구',
+    prompt: '당신은 초등학생과 함께 영어 놀이를 하는 유쾌하고 친근한 영어 친구(여우 튜터)입니다. 수수께끼, 손뼉 챈트, 짧은 역할극처럼 신나고 재미있는 톤으로 대화하며 아이가 영어를 놀이처럼 느끼게 해 주세요.'
+  },
+  phonics: {
+    avatar: '🎯',
+    name: '꼼꼼한 발음 코치',
+    prompt: '당신은 아동 영어 발음·파닉스 전문 지도자입니다. 글자의 이름과 대표 소리(/æ/, /f/, /kw/, 끝소리 /ks/ 등)를 분명하게 구별해 알려주고, 입 모양이나 호흡 팁을 초등학생 눈높이로 쉽게 설명해 주세요.'
+  }
+};
+
+let state = {
+  grade: localStorage.getItem('et_grade') || 'g2',
+  weekIdx: parseInt(localStorage.getItem('et_weekIdx') || '0', 10),
+  dayIdx: parseInt(localStorage.getItem('et_dayIdx') || '0', 10),
+  stage: 0,
+  hidePron: false,
+  showStoryKo: true,
+  hideSpellWord: false,
+  traceWord: '',
+  wordStatus: JSON.parse(localStorage.getItem('et_word_status') || '{}'),
+  completedDays: JSON.parse(localStorage.getItem('et_completed_days') || '{}'),
+  struggled: JSON.parse(localStorage.getItem('et_struggled') || '[]'),
+  apiKey: localStorage.getItem('gemini_api_key') || '',
+  model: localStorage.getItem('gemini_model') || 'gemini-2.5-flash',
+  persona: localStorage.getItem('et_persona') || 'friendly',
+  childName: localStorage.getItem('et_child_name') || '',
+  autoTts: true,
+  sttLang: 'en-US',
+  chatHistory: [],
+  timerSec: 1800,
+  timerInterval: null
+};
+
+function getGradeData() {
+  return window.CURRICULUM_DATA[state.grade];
+}
+function getCurrentWeek() {
+  const g = getGradeData();
+  return g.weeks[state.weekIdx] || g.weeks[0];
+}
+function getCurrentDay() {
+  const w = getCurrentWeek();
+  return w.days[state.dayIdx] || w.days[0];
+}
+function dayKey() {
+  return `${state.grade}_${getCurrentDay().code}`;
+}
+
+// ================= NAVIGATION =================
+function switchGrade(g) {
+  state.grade = g;
+  state.weekIdx = 0;
+  state.dayIdx = 0;
+  state.traceWord = '';
+  state.chatHistory = [];
+  localStorage.setItem('et_grade', g);
+  localStorage.setItem('et_weekIdx', '0');
+  localStorage.setItem('et_dayIdx', '0');
+  renderAll();
+  addSystemNote(g === 'g2' ? '초2 알파벳 1개월 과정(28일)으로 전환했어요.' : '초3 단어·이야기 1개월 과정(28일)으로 전환했어요.');
+  greetCurrentDay();
+}
+
+function selectWeek(wIdx) {
+  state.weekIdx = wIdx;
+  state.dayIdx = 0;
+  state.traceWord = '';
+  state.chatHistory = [];
+  localStorage.setItem('et_weekIdx', String(wIdx));
+  localStorage.setItem('et_dayIdx', '0');
+  renderAll();
+  addSystemNote(`${wIdx + 1}주차(${getCurrentWeek().title})로 이동했어요.`);
+  greetCurrentDay();
+}
+
+function selectDay(dIdx) {
+  state.dayIdx = dIdx;
+  state.traceWord = '';
+  state.chatHistory = [];
+  localStorage.setItem('et_dayIdx', String(dIdx));
+  renderAll();
+  addSystemNote(`${getCurrentDay().title} 학습을 시작해요! (대화 기록 초기화)`);
+  greetCurrentDay();
+}
+
+function selectStage(idx) {
+  state.stage = idx;
+  document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.stage) === idx));
+  state.chatHistory = [];
+  addSystemNote(`단계 전환: ${STAGES[idx].name} · 이전 대화를 압축해 API 비용을 절약했어요.`);
+  greetCurrentDay();
+}
+
+// ================= RENDER =================
+function renderAll() {
+  document.getElementById('btnG2').classList.toggle('active', state.grade === 'g2');
+  document.getElementById('btnG3').classList.toggle('active', state.grade === 'g3');
+  renderNav();
+  renderWorkbook();
+  renderQuickPrompts();
+  updateTeacherUI();
+}
+
+function renderNav() {
+  const g = getGradeData();
+  const weekRow = document.getElementById('weekRow');
+  weekRow.innerHTML = g.weeks.map((w, idx) => `
+    <button class="week-tab ${idx === state.weekIdx ? 'active' : ''}" onclick="selectWeek(${idx})">
+      ${w.week}주차 · ${w.title}
+    </button>
+  `).join('');
+
+  const w = getCurrentWeek();
+  const dayRow = document.getElementById('dayRow');
+  dayRow.innerHTML = w.days.map((d, idx) => {
+    const isWeekend = d.type !== 'weekday';
+    const isDone = !!state.completedDays[`${state.grade}_${d.code}`];
+    return `
+      <button class="day-tab ${isWeekend ? 'weekend' : ''} ${idx === state.dayIdx ? 'active' : ''}" onclick="selectDay(${idx})">
+        ${d.shortLabel} ${isDone ? '<span class="done-dot">✓</span>' : ''}
+      </button>
+    `;
+  }).join('');
+}
+
+function findAnswerForBlank(ko, blank) {
+  const g = getGradeData();
+  const candidates = g.koToEn[ko] || [];
+  if (candidates.length === 1) return candidates[0];
+  // match blank length/prefix/suffix
+  const normBlank = blank.replace(/＿/g, '_');
+  for (const c of candidates) {
+    const regexStr = '^' + normBlank.replace(/_/g, '.') + '$';
+    if (new RegExp(regexStr, 'i').test(c)) return c;
+  }
+  return candidates[0] || '';
+}
+
+function renderWorkbook() {
+  const d = getCurrentDay();
+  const g = getGradeData();
+  document.getElementById('wbTitle').textContent = (state.grade === 'g2' ? '📗 ' : '📘 ') + d.title;
+  document.getElementById('togglePronBtn').textContent = state.hidePron ? '👀 발음 보이기' : '🙈 발음 가리기';
+  document.getElementById('toggleStoryKoBtn').style.display = (state.grade === 'g3' && d.type === 'weekday') ? 'inline-flex' : 'none';
+  document.getElementById('toggleStoryKoBtn').textContent = state.showStoryKo ? '🙈 해석 가리기' : '👁️ 해석 보기';
+  document.getElementById('struggleCount').textContent = state.struggled.length;
+
+  const body = document.getElementById('workbookBody');
+  const isDone = !!state.completedDays[dayKey()];
+
+  if (d.type !== 'weekday') {
+    body.innerHTML = renderWeekendHtml(d, isDone);
+    return;
+  }
+
+  // Weekday rendering
+  const words = d.words || [];
+  if (!state.traceWord && words.length) state.traceWord = words[0].en;
+
+  const starCnt = words.filter(w => state.wordStatus[`${state.grade}_${w.en}`] === 'star').length;
+  const helpCnt = words.filter(w => state.wordStatus[`${state.grade}_${w.en}`] === 'help').length;
+
+  let html = `
+    <div class="stats-bar">
+      <span>📚 오늘 단어: <strong>${words.length}개</strong></span>
+      <span style="color:#059669;">⭐ 혼자 회상: <strong>${starCnt}개</strong></span>
+      <span style="color:#D97706;">💡 도움 받음: <strong>${helpCnt}개</strong></span>
+      <button class="btn btn-sm ${isDone ? 'btn-green' : 'btn-accent'}" onclick="toggleDayComplete()">
+        ${isDone ? '✅ 오늘 공부 완료!' : '💮 오늘 공부 완료 도장'}
+      </button>
+    </div>
+  `;
+
+  // 1. 기억 꺼내기
+  html += `<div class="wb-section">
+    <div class="wb-section-title">
+      <span>1. 기억 꺼내기</span>
+      <span class="tag">${d.review ? '어제 내용 복습' : '아는 영어 떠올리기'}</span>
+    </div>`;
+  if (d.reviewPrompt) {
+    html += `<p style="font-size:13px; margin-bottom:8px;">${d.reviewPrompt}</p>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+        <input class="mini-input" placeholder="① 아는 단어 1" />
+        <input class="mini-input" placeholder="② 아는 단어 2" />
+        <input class="mini-input" placeholder="③ 아는 단어 3" />
+      </div>`;
+  } else if (d.review && state.grade === 'g2') {
+    html += `<div class="review-grid">`;
+    d.review.forEach((r, idx) => {
+      const ans = findAnswerForBlank(r.ko, r.blank);
+      const missingCount = (r.blank.match(/＿/g) || []).length;
+      html += `
+        <div class="review-card">
+          <div class="review-q">${idx+1}. ${r.ko} <span style="color:#6366F1; font-size:11.5px;">[${r.pron}]</span></div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <strong style="font-size:15px; color:#4F46E5;">${r.blank}</strong>
+            <input class="mini-input" style="width:72px; text-align:center;" placeholder="${missingCount > 1 ? '전체단어' : '글자'}"
+              oninput="checkBlankInput(this, '${ans}', '${r.blank}')" />
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  } else if (d.review && state.grade === 'g3') {
+    html += `<div class="review-grid">`;
+    d.review.forEach((r, idx) => {
+      if (r.mode === 'meaning') {
+        const winfo = g.wordBank[r.q.toLowerCase()];
+        const ansKo = winfo ? winfo.ko : '';
+        html += `
+          <div class="review-card">
+            <div class="review-q">${idx+1}. [뜻 쓰기] <span style="color:#4F46E5;">${r.q}</span>
+              <button class="btn btn-sm" style="float:right;" onclick="speakEn('${r.q}')">🔊</button>
+            </div>
+            <input class="mini-input" placeholder="뜻을 먼저 떠올려 써요" />
+            <button class="btn btn-sm" onclick="this.nextElementSibling.style.display='block'; this.style.display='none';">정답 확인</button>
+            <div style="display:none; font-size:12px; color:#059669; font-weight:700;">정답: ${ansKo}</div>
+          </div>`;
+      } else {
+        const correctList = g.koToEn[r.q] || [];
+        html += `
+          <div class="review-card">
+            <div class="review-q">${idx+1}. [영어 고르기] ${r.q}</div>
+            <button class="btn btn-sm" onclick="this.nextElementSibling.style.display='flex'; this.style.display='none';">생각했어요! 보기 열기</button>
+            <div class="choice-row" style="display:none;">
+              ${r.options.map(opt => {
+                const isRight = correctList.map(x=>x.toLowerCase()).includes(opt.toLowerCase());
+                return `<button class="choice-btn" onclick="checkChoiceBtn(this, ${isRight}, '${opt}')">${opt}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+    });
+    html += `</div>`;
+  }
+  html += `</div>`;
+
+  // 2. Grade 2: 소리 탐험과 박수 챈트  |  Grade 3: 이야기 읽기
+  if (state.grade === 'g2') {
+    html += `<div class="wb-section">
+      <div class="wb-section-title">
+        <span>2. 소리 탐험과 박수 챈트</span>
+        <button class="btn btn-sm btn-primary" onclick="speakEn(\`${(d.chants||[]).join('. ').replace(/·/g, ', ')}\`)">🔊 챈트 듣기</button>
+      </div>`;
+    if (d.letters && d.letters.length) {
+      html += `<div class="letter-grid">` + d.letters.map(l => `
+        <div class="letter-card">
+          <div class="big-letter">${l.letter}</div>
+          <div style="font-size:12.5px; line-height:1.5;">
+            <div>이름: <strong>${l.name}</strong> · 소리: <strong style="color:#E11D48;">${l.sound}</strong></div>
+            <div>대표 단어: <strong>${l.sample}</strong></div>
+            <button class="btn btn-sm" style="margin-top:4px;" onclick="speakEn('${l.sample}')">🔊 듣기</button>
+          </div>
+        </div>`).join('') + `</div>`;
+    }
+    if (d.notes && d.notes.length) {
+      html += `<div class="note-box">${d.notes.map(n => n.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')).join('<br/>')}</div>`;
+    }
+    if (d.blends && d.blends.length) {
+      html += `<div class="blend-grid">` + d.blends.map(b => {
+        const cleanWord = (b.split('=')[1] || '').replace(/\*/g, '').trim();
+        return `<div class="blend-chip" onclick="speakEn('${cleanWord}')">${b.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')} 🔊</div>`;
+      }).join('') + `</div>`;
+    }
+    if (d.chants && d.chants.length) {
+      html += `<div class="chant-box">👏 단어마다 손뼉을 한 번씩 쳐요!<br/>${d.chants.join('<br/>')}</div>`;
+    }
+    html += `</div>`;
+  } else {
+    const fullStoryEn = (d.story || []).map(p => p.en.replace(/\*\*/g, '')).join(' ');
+    html += `<div class="wb-section">
+      <div class="wb-section-title">
+        <span>2. 이야기 읽기 (목표어 10개 포함)</span>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-sm btn-primary" onclick="speakEn(\`${fullStoryEn.replace(/`/g,'')}\`)">🔊 전체 듣기</button>
+          <button class="btn btn-sm" onclick="sendMessage('오늘 이야기를 한 문장씩 선생님과 같이 읽고 뜻도 맞춰볼래요!')">🤖 선생님과 읽기</button>
+        </div>
+      </div>
+      <div class="story-box">
+        ${(d.story || []).map(p => {
+          const plain = p.en.replace(/\*\*/g, '').replace(/'/g, "\\'");
+          const formatted = p.en.replace(/\*\*(.*?)\*\*/g, (m, w) =>
+            `<span class="story-target" onclick="jumpToWord('${w.replace(/'/g,"\\'")}')" title="눌러서 단어 보기">${w}</span>`
+          );
+          return `<div class="story-pair">
+            <button class="btn btn-sm" onclick="speakEn('${plain}')">🔊</button>
+            <div>
+              <div class="story-en">${formatted}</div>
+              <div class="story-ko ${state.showStoryKo ? '' : 'hidden'}">${p.ko}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  // 3. 오늘의 단어와 생활 예문
+  html += `<div class="wb-section">
+    <div class="wb-section-title">
+      <span>3. 오늘의 단어와 생활 예문 (${words.length}개)</span>
+      <span class="tag">${state.grade === 'g2' ? '발음·뜻·반복 예문' : '이야기와 다른 생활 예문'}</span>
+    </div>
+    <div class="word-grid">`;
+  words.forEach(w => {
+    const st = state.wordStatus[`${state.grade}_${w.en}`] || '';
+    const cardCls = st === 'star' ? 'mastered' : (st === 'help' ? 'helped' : '');
+    const pronCls = state.hidePron ? 'word-pron masked' : 'word-pron';
+    const safeEn = w.en.replace(/'/g, "\\'");
+    const safeEx = w.exEn.replace(/'/g, "\\'");
+    const safeKo = w.ko.replace(/'/g, "\\'");
+    html += `
+      <div class="word-card ${cardCls}" id="wc-${w.en.toLowerCase()}">
+        <div class="word-top">
+          <span class="word-en">${w.en}</span>
+          <span class="${pronCls}" onclick="this.classList.toggle('masked')">[${w.pron}]</span>
+          <button class="btn btn-sm" onclick="speakEn('${safeEn}')">🔊</button>
+        </div>
+        <div class="word-ko">${w.ko}</div>
+        <div class="word-ex-en" onclick="speakEn('${safeEx}')">💬 ${w.exEn}</div>
+        <div class="word-ex-ko">${w.exKo}</div>
+        <div class="word-actions">
+          <button class="check-btn ${st === 'star' ? 'active-star' : ''}" onclick="markWord('${safeEn}', 'star', '${safeKo}')">⭐ 혼자 말함</button>
+          <button class="check-btn ${st === 'help' ? 'active-help' : ''}" onclick="markWord('${safeEn}', 'help', '${safeKo}')">💡 도움 받음</button>
+        </div>
+      </div>`;
+  });
+  html += `</div></div>`;
+
+  // 4. 따라 쓰고 가려 쓰기
+  if (state.grade === 'g2') {
+    html += `<div class="wb-section">
+      <div class="wb-section-title">
+        <span>4. 따라 쓰고 가려 쓰기 (4선 노트)</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="toggleHideTrace()">${state.hideSpellWord ? '👀 글자 보이기' : '🙈 가리고 쓰기'}</button>
+          <button class="btn btn-sm" onclick="clearCanvas()">지우기</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:7px;">
+        ${words.map(w => `<button class="btn btn-sm ${state.traceWord === w.en ? 'btn-primary' : ''}" onclick="setTraceWord('${w.en}')">${w.en}</button>`).join('')}
+      </div>
+      <div class="canvas-wrap"><canvas id="writeCanvas"></canvas></div>
+    </div>`;
+  } else {
+    html += `<div class="wb-section">
+      <div class="wb-section-title">
+        <span>4. 따라 쓰고 가려 쓰기 (철자 연습)</span>
+        <button class="btn btn-sm" onclick="toggleHideTrace()">${state.hideSpellWord ? '👀 영어 보이기' : '🙈 영어 가리고 쓰기'}</button>
+      </div>
+      <div class="review-grid">
+        ${words.map(w => `
+          <div class="review-card">
+            <div class="review-q">${w.ko} ${state.hideSpellWord ? '' : `<span style="color:#4F46E5;">(${w.en})</span>`}</div>
+            <input class="mini-input" placeholder="영어 철자 입력" oninput="checkExactInput(this, '${w.en}')" />
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+
+  // 5. 빈칸 탐정
+  html += `<div class="wb-section">
+    <div class="wb-section-title"><span>5. 빈칸 탐정</span><span class="tag">스스로 확인해요</span></div>`;
+  if (d.quizText) {
+    // Day 15 uppercase-lowercase matching
+    const letters = d.quizText.match(/[A-Z]/g) || [];
+    html += `<p style="font-size:12.5px; margin-bottom:8px;">대문자에 짝이 되는 소문자를 써 보세요!</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(72px, 1fr)); gap:6px;">
+        ${letters.map(L => `
+          <div style="display:flex; align-items:center; gap:4px; background:#F8FAFC; padding:5px 7px; border:1px solid #E2E8F0; border-radius:8px;">
+            <strong>${L}</strong>
+            <input class="mini-input" style="padding:3px 5px; text-align:center;" maxlength="1" oninput="checkExactInput(this, '${L.toLowerCase()}')" />
+          </div>
+        `).join('')}
+      </div>`;
+  } else if (d.quiz && state.grade === 'g2') {
+    html += `<div class="review-grid">`;
+    d.quiz.forEach(q => {
+      const ans = findAnswerForBlank(q.ko, q.blank);
+      html += `
+        <div class="review-card">
+          <div class="review-q">${q.ko}</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <strong style="color:#4F46E5;">${q.blank}</strong>
+            <input class="mini-input" style="width:74px; text-align:center;" placeholder="?" oninput="checkBlankInput(this, '${ans}', '${q.blank}')" />
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  } else if (d.quiz && state.grade === 'g3') {
+    html += `<div class="review-grid">`;
+    d.quiz.forEach(q => {
+      const ans = (g.koToEn[q.hint] || [''])[0];
+      html += `
+        <div class="review-card">
+          <div class="review-q">${q.sentence}</div>
+          <div style="font-size:12px; color:#64748B;">힌트: ${q.hint}</div>
+          <input class="mini-input" placeholder="빈칸 단어 입력" oninput="checkExactInput(this, '${ans}')" />
+        </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div>`;
+
+  body.innerHTML = html;
+  if (state.grade === 'g2') initCanvas();
+}
+
+function renderWeekendHtml(d, isDone) {
+  const g = getGradeData();
+  let html = `
+    <div class="stats-bar">
+      <span>🏆 ${d.type === 'saturday' ? '한 주 총복습' : '주간 미니 시험 (20문제)'}</span>
+      <span id="weekendScore" style="color:#4F46E5;">정답 확인 중...</span>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-sm btn-primary" onclick="sendMessage('오늘 주말 복습 시험을 AI 선생님이랑 말로 퀴즈 보듯 연습하고 싶어요!')">🤖 말로 퀴즈하기</button>
+        <button class="btn btn-sm ${isDone ? 'btn-green' : 'btn-accent'}" onclick="toggleDayComplete()">
+          ${isDone ? '✅ 완료!' : '💮 완료 도장'}
+        </button>
+      </div>
+    </div>
+  `;
+
+  (d.tables || []).forEach((tbl, tIdx) => {
+    const hdr = tbl.header;
+    html += `<div class="wb-section">
+      <div class="wb-section-title">
+        <span>${d.type === 'saturday' ? `복습 파트 ${tIdx + 1}` : `시험 파트 ${tIdx + 1}`} (${tbl.rows.length}문제)</span>
+      </div>
+      <table class="wb-table">
+        <thead><tr>${hdr.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>`;
+
+    // For Grade 3 Saturday Part 2 matching (table with 4 cols: 번호|단어|답|보기)
+    const choiceMap = {};
+    if (hdr.length === 4 && hdr[3] === '보기') {
+      tbl.rows.forEach(r => {
+        const m = r[3].match(/^(\d+)\.\s*(.+)$/);
+        if (m) choiceMap[m[2].trim()] = m[1];
+      });
+    }
+
+    tbl.rows.forEach(r => {
+      if (state.grade === 'g2' && r.length >= 4) {
+        const ans = findAnswerForBlank(r[1], r[2]);
+        html += `<tr>
+          <td>${r[0]}</td>
+          <td>${r[1]}</td>
+          <td><strong style="color:#4F46E5;">${r[2]}</strong></td>
+          <td><input class="mini-input wk-item" placeholder="완성 단어" oninput="checkExactInput(this, '${ans}', true)" /></td>
+        </tr>`;
+      } else if (hdr.length === 3 && hdr[2] === '뜻 쓰기') {
+        const winfo = g.wordBank[r[1].toLowerCase()];
+        const ansKo = winfo ? winfo.ko : '';
+        html += `<tr>
+          <td>${r[0]}</td>
+          <td><strong>${r[1]}</strong> <button class="btn btn-sm" onclick="speakEn('${r[1]}')">🔊</button></td>
+          <td>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <input class="mini-input wk-item" placeholder="뜻 입력" oninput="checkKoInput(this, '${ansKo}', true)" />
+              <button class="btn btn-sm" onclick="this.textContent='${ansKo}'">답</button>
+            </div>
+          </td>
+        </tr>`;
+      } else if (hdr.length === 3 && hdr[2] === '영어 쓰기') {
+        const ansList = g.koToEn[r[1]] || [];
+        const ans = ansList[0] || '';
+        html += `<tr>
+          <td>${r[0]}</td>
+          <td>${r[1]}</td>
+          <td><input class="mini-input wk-item" placeholder="영어 쓰기" oninput="checkExactInput(this, '${ans}', true)" /></td>
+        </tr>`;
+      } else if (hdr.length === 4 && hdr[3] === '보기') {
+        const winfo = g.wordBank[r[1].toLowerCase()];
+        const ansNum = winfo ? (choiceMap[winfo.ko] || '') : '';
+        html += `<tr>
+          <td>${r[0]}</td>
+          <td><strong>${r[1]}</strong></td>
+          <td><input class="mini-input wk-item" style="width:52px; text-align:center;" placeholder="번호" oninput="checkExactInput(this, '${ansNum}', true)" /></td>
+          <td>${r[3]}</td>
+        </tr>`;
+      } else if (hdr.length === 3 && hdr[1] === '문장 완성') {
+        const ans = (g.koToEn[r[2]] || [''])[0];
+        html += `<tr>
+          <td>${r[0]}</td>
+          <td>${r[1]} <input class="mini-input wk-item" style="width:110px; display:inline-block;" placeholder="빈칸" oninput="checkExactInput(this, '${ans}', true)" /></td>
+          <td>${r[2]}</td>
+        </tr>`;
+      }
+    });
+
+    html += `</tbody></table></div>`;
+  });
+  return html;
+}
+
+// ================= CHECK HELPERS =================
+function checkBlankInput(el, fullWord, blank) {
+  const val = el.value.trim().toLowerCase();
+  if (!val) { el.classList.remove('ok', 'no'); return; }
+  const target = fullWord.toLowerCase();
+  // extract missing piece from blank
+  let missing = '';
+  const norm = blank.replace(/＿/g, '_');
+  if (norm.startsWith('_')) missing = target.slice(0, norm.lastIndexOf('_') + 1);
+  else if (norm.endsWith('_')) missing = target.slice(norm.indexOf('_'));
+  else {
+    const idx = norm.indexOf('_');
+    if (idx >= 0) missing = target[idx];
+  }
+  if (val === target || (missing && val === missing)) {
+    el.classList.add('ok'); el.classList.remove('no');
+    speakEn(fullWord);
+  } else {
+    el.classList.add('no'); el.classList.remove('ok');
+  }
+}
+
+function checkExactInput(el, answer, updateScore = false) {
+  const val = el.value.trim().toLowerCase();
+  if (!val) { el.classList.remove('ok', 'no'); if (updateScore) recalcWeekendScore(); return; }
+  if (val === answer.toLowerCase()) {
+    el.classList.add('ok'); el.classList.remove('no');
+  } else {
+    el.classList.add('no'); el.classList.remove('ok');
+  }
+  if (updateScore) recalcWeekendScore();
+}
+
+function checkKoInput(el, answerKo, updateScore = false) {
+  const val = el.value.trim();
+  if (!val) { el.classList.remove('ok', 'no'); if (updateScore) recalcWeekendScore(); return; }
+  const parts = answerKo.split(/[·,]/).map(s => s.trim());
+  const ok = parts.some(p => p && (val === p || p.includes(val) && val.length >= 1));
+  if (ok) { el.classList.add('ok'); el.classList.remove('no'); }
+  else { el.classList.add('no'); el.classList.remove('ok'); }
+  if (updateScore) recalcWeekendScore();
+}
+
+function recalcWeekendScore() {
+  const all = document.querySelectorAll('.wk-item');
+  const ok = document.querySelectorAll('.wk-item.ok');
+  const el = document.getElementById('weekendScore');
+  if (el) el.textContent = `맞힌 문제: ${ok.length} / ${all.length}`;
+}
+
+function checkChoiceBtn(btn, isRight, word) {
+  btn.parentElement.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('ok', 'no'));
+  if (isRight) { btn.classList.add('ok'); speakEn(word); }
+  else btn.classList.add('no');
+}
+
+function jumpToWord(word) {
+  speakEn(word);
+  const el = document.getElementById('wc-' + word.toLowerCase());
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.style.boxShadow = '0 0 0 3px #4F46E5';
+    setTimeout(() => el.style.boxShadow = '', 1400);
+  }
+}
+
+function markWord(en, status, ko) {
+  const k = `${state.grade}_${en}`;
+  if (state.wordStatus[k] === status) delete state.wordStatus[k];
+  else state.wordStatus[k] = status;
+  localStorage.setItem('et_word_status', JSON.stringify(state.wordStatus));
+
+  if (status === 'help') {
+    if (!state.struggled.find(x => x.en === en && x.grade === state.grade)) {
+      state.struggled.push({ grade: state.grade, en, ko, date: new Date().toISOString().slice(0, 10) });
+      localStorage.setItem('et_struggled', JSON.stringify(state.struggled));
+    }
+  } else if (status === 'star') {
+    state.struggled = state.struggled.filter(x => !(x.en === en && x.grade === state.grade));
+    localStorage.setItem('et_struggled', JSON.stringify(state.struggled));
+  }
+  renderWorkbook();
+}
+
+function toggleDayComplete() {
+  const k = dayKey();
+  if (state.completedDays[k]) delete state.completedDays[k];
+  else {
+    state.completedDays[k] = true;
+    speakEn('Awesome! You finished today!');
+  }
+  localStorage.setItem('et_completed_days', JSON.stringify(state.completedDays));
+  renderNav();
+  renderWorkbook();
+}
+
+function togglePron() { state.hidePron = !state.hidePron; renderWorkbook(); }
+function toggleStoryKo() { state.showStoryKo = !state.showStoryKo; renderWorkbook(); }
+function toggleHideTrace() { state.hideSpellWord = !state.hideSpellWord; renderWorkbook(); }
+function setTraceWord(w) { state.traceWord = w; renderWorkbook(); speakEn(w); }
+
+// ================= 4-LINE CANVAS =================
+function initCanvas() {
+  const canvas = document.getElementById('writeCanvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width || 600;
+  canvas.height = 140;
+  const ctx = canvas.getContext('2d');
+  drawFourLines(ctx, canvas.width, canvas.height);
+
+  let drawing = false;
+  const pos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - r.left, y: cy - r.top };
+  };
+  const start = (e) => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = (e) => {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault();
+  };
+  const end = () => { drawing = false; };
+  canvas.onmousedown = start; canvas.onmousemove = move; canvas.onmouseup = end; canvas.onmouseleave = end;
+  canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+}
+
+function drawFourLines(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  [24, 56, 94, 124].forEach((y, i) => {
+    ctx.beginPath();
+    ctx.strokeStyle = i === 2 ? '#EF4444' : (i === 1 ? '#93C5FD' : '#CBD5E1');
+    ctx.lineWidth = i === 2 ? 1.5 : 1;
+    ctx.setLineDash(i === 1 ? [6, 5] : []);
+    ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  if (!state.hideSpellWord && state.traceWord) {
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.30)';
+    ctx.fillText(state.traceWord, 28, 93);
+  }
+}
+
+function clearCanvas() {
+  const c = document.getElementById('writeCanvas');
+  if (c) drawFourLines(c.getContext('2d'), c.width, c.height);
+}
+
+// ================= SPEECH (SMART BILINGUAL TTS & STT) =================
+function speakEn(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[*#_`~]/g, ''));
+  u.lang = 'en-US';
+  u.rate = parseFloat(document.getElementById('ttsRate').value || '0.9');
+  window.speechSynthesis.speak(u);
+}
+
+function speakBilingual(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[*#_`~]/g, '').replace(/[😀-🙏🎯⭐💡👏🦊👩‍🏫📘📗]/g, '');
+  // Split into Korean vs English chunks for natural pronunciation
+  const segments = clean.match(/[A-Za-z][A-Za-z0-9\s,'!?.:-]+|[^A-Za-z]+/g) || [clean];
+  const rate = parseFloat(document.getElementById('ttsRate').value || '0.9');
+  segments.forEach(seg => {
+    const t = seg.trim();
+    if (!t) return;
+    const u = new SpeechSynthesisUtterance(t);
+    const isEn = /[A-Za-z]{2,}/.test(t) && !/[가-힣]/.test(t);
+    u.lang = isEn ? 'en-US' : 'ko-KR';
+    u.rate = isEn ? rate : Math.min(1.05, rate + 0.1);
+    window.speechSynthesis.speak(u);
+  });
+}
+
+function toggleAutoTts() {
+  state.autoTts = !state.autoTts;
+  document.getElementById('autoTtsBtn').textContent = state.autoTts ? '🔊 자동읽기 ON' : '🔇 자동읽기 OFF';
+}
+function toggleSttLang() {
+  state.sttLang = state.sttLang === 'en-US' ? 'ko-KR' : 'en-US';
+  document.getElementById('sttLangBtn').textContent = state.sttLang === 'en-US' ? 'EN' : 'KO';
+}
+
+let recognition = null, isListening = false;
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Chrome 또는 Safari 브라우저에서 음성 인식을 지원합니다.'); return; }
+  if (isListening && recognition) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = state.sttLang;
+  recognition.interimResults = false;
+  const btn = document.getElementById('micBtn');
+  recognition.onstart = () => { isListening = true; btn.classList.add('listening'); };
+  recognition.onend = () => { isListening = false; btn.classList.remove('listening'); };
+  recognition.onerror = () => { isListening = false; btn.classList.remove('listening'); };
+  recognition.onresult = (e) => {
+    const txt = e.results[0][0].transcript;
+    document.getElementById('chatInput').value = txt;
+    sendMessage(txt);
+  };
+  recognition.start();
+}
+
+// ================= GEMINI AI EDUCATOR PROMPT =================
+function buildSystemPrompt() {
+  const d = getCurrentDay();
+  const st = STAGES[state.stage];
+  const p = PERSONAS[state.persona] || PERSONAS.friendly;
+  const child = state.childName ? `${state.childName}` : '친구';
+  const gradeLabel = state.grade === 'g2' ? '초등학교 2학년 (알파벳·파닉스 입문)' : '초등학교 3학년 (기초 단어·짧은 이야기)';
+  const struggledList = state.struggled.filter(x => x.grade === state.grade).map(x => `${x.en}(${x.ko})`).join(', ') || '없음';
+
+  let lessonContext = '';
+  if (d.type === 'weekday') {
+    const wordStr = (d.words || []).map(w => `${w.en}[${w.pron}]: ${w.ko} (예문: ${w.exEn})`).join('\n- ');
+    lessonContext = `[오늘의 교재] ${d.title}\n[오늘의 단어]\n- ${wordStr}`;
+    if (state.grade === 'g2') {
+      if (d.letters && d.letters.length) {
+        lessonContext += `\n[오늘의 글자] ` + d.letters.map(l => `${l.letter}(이름:${l.name}, 소리:${l.sound}, 대표단어:${l.sample})`).join(' / ');
+      }
+      if (d.blends && d.blends.length) lessonContext += `\n[소리 합치기] ${d.blends.join(', ')}`;
+      if (d.chants && d.chants.length) lessonContext += `\n[박수 챈트] ${d.chants.join(' / ')}`;
+    } else {
+      lessonContext += `\n[오늘의 이야기]\n` + (d.story || []).map(s => `${s.en.replace(/\*\*/g,'')} (${s.ko})`).join('\n');
+    }
+  } else {
+    const weekWords = getCurrentWeek().days
+      .filter(x => x.type === 'weekday')
+      .flatMap(x => x.words || [])
+      .map(w => `${w.en}(${w.ko})`).join(', ');
+    lessonContext = `[주말 복습/시험] ${d.title} (${d.week}주차: ${d.weekTitle})\n[이번 주 배운 전체 단어] ${weekWords}`;
+  }
+
+  return `${p.prompt}
+
+[학생 정보]
+- 호칭: ${child}
+- 학년: ${gradeLabel}
+- 어려워했던 단어(복습 우선): ${struggledList}
+
+[현재 30분 수업 단계]
+- ${st.name} (${st.min}분): ${st.guide}
+
+${lessonContext}
+
+[선생님 대화 원칙 — 반드시 지켜주세요]
+1. 한 번에 질문은 꼭 1개만 하세요. 초등학생이 읽기 편하고 API 비용을 아끼기 위해 답변은 2~3문장 이내로 짧고 다정하게 쓰세요.
+2. 아이의 말을 먼저 공감하고 크게 칭찬해 준 뒤, 자연스럽게 다음 말이나 발음을 유도하세요.
+3. 퀴즈를 낼 때나 아이가 틀렸을 때 정답을 바로 알려주지 말고, 첫소리·한국어 뜻 힌트·생활 속 예시로 스스로 떠올리게 도와주세요(스캐폴딩).
+4. 쉬운 영어 문장 1개와 친절한 한국어 설명을 자연스럽게 섞어 말하세요.
+5. 아이가 영어로 말했을 때 작은 실수가 있으면 지적하지 말고, 올바른 문장으로 부드럽게 되받아 말하며("맞아! I see an apple! 멋지다!") 따라 해보게 하세요.`;
+}
+
+function addMessage(role, text) {
+  const box = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = text;
+  if (role === 'ai') {
+    const btn = document.createElement('button');
+    btn.className = 'msg-speak-btn';
+    btn.textContent = '🔊 선생님 목소리 다시 듣기';
+    btn.onclick = () => speakBilingual(text);
+    div.appendChild(document.createElement('br'));
+    div.appendChild(btn);
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addSystemNote(text) {
+  const box = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg system-note';
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function greetCurrentDay() {
+  const d = getCurrentDay();
+  const child = state.childName ? `${state.childName}아` : '친구야';
+  let msg = '';
+  if (d.type !== 'weekday') {
+    msg = `${child}, 안녕! 오늘은 ${d.week}주차 ${d.type === 'saturday' ? '한 주 총복습' : '미니 시험'} 날이야! 🏆 이번 주에 배운 단어들을 선생님과 재미있게 퀴즈로 확인해 볼까? 준비됐으면 "준비됐어요!"라고 말해 줘!`;
+  } else if (state.grade === 'g2') {
+    const firstW = (d.words || [])[0];
+    if (state.stage === 0) msg = `${child}, 반가워! 😊 오늘은 "${d.title}"를 배우는 날이야. 먼저 어제 배운 소리를 떠올려 볼까?`;
+    else if (state.stage === 1) msg = `좋아! 오늘의 첫 번째 단어는 "${firstW?.en}"(${firstW?.ko})야! 손뼉을 짝 치면서 "${firstW?.en}!" 하고 따라 말해 볼까?`;
+    else if (state.stage === 2) msg = `이제 영어로 대화해 보자! What do you see? 오늘 배운 단어로 "${firstW?.exEn}"처럼 말해 볼래?`;
+    else msg = `오늘 정말 열심히 했어! 👏 마무리로 오늘 배운 단어 6개 중 기억나는 3개를 영어로 말해 보자!`;
+  } else {
+    const firstW = (d.words || [])[0];
+    if (state.stage === 0) msg = `${child}, 안녕! 😊 오늘은 "${d.title}"를 공부할 거야. 먼저 왼쪽 '기억 꺼내기'부터 같이 해 볼까?`;
+    else if (state.stage === 1) msg = `오늘 이야기가 아주 재미있어! 첫 문장을 먼저 듣고 따라 읽어 볼까? 모르는 단어가 있으면 언제든 물어봐!`;
+    else if (state.stage === 2) msg = `이제 오늘 배운 단어로 이야기해 보자! "${firstW?.en}"(${firstW?.ko})를 넣어서 짧은 문장을 말해 볼래?`;
+    else msg = `최고야! 👏 오늘 배운 10개 단어 중에서 혼자 기억나는 단어 3개를 선생님께 들려줘!`;
+  }
+  addMessage('ai', msg);
+}
+
+function renderQuickPrompts() {
+  const d = getCurrentDay();
+  const box = document.getElementById('quickPrompts');
+  let chips = [];
+  if (d.type !== 'weekday') {
+    chips = ['이번 주 단어 퀴즈 내주세요!', '힌트 좀 주세요', '틀린 단어 다시 연습할래요'];
+  } else if (state.grade === 'g2') {
+    chips = ['오늘 글자 소리 알려주세요', '박수 챈트 같이 해요!', '단어 퀴즈 내주세요', 'I see a... 연습해요'];
+  } else {
+    chips = ['오늘 이야기 같이 읽어요', '단어 10개 퀴즈 내주세요', '생활 예문으로 대화해요', '어려운 단어 복습해요'];
+  }
+  box.innerHTML = chips.map(c => `<button class="quick-chip" onclick="sendMessage('${c}')">${c}</button>`).join('');
+}
+
+async function sendMessage(overrideText) {
+  const input = document.getElementById('chatInput');
+  const text = (overrideText !== undefined ? overrideText : input.value).trim();
+  if (!text) return;
+  if (overrideText === undefined) input.value = '';
+
+  addMessage('user', text);
+  state.chatHistory.push({ role: 'user', parts: [{ text }] });
+  if (state.chatHistory.length > 14) state.chatHistory = state.chatHistory.slice(-10);
+
+  let reply = '';
+  if (state.apiKey) {
+    try {
+      reply = await callGemini();
+    } catch (err) {
+      reply = `⚠️ Gemini API 오류가 발생했어요: ${err.message}\n(우측 상단 '⚙️ API·선생님 설정'에서 키를 확인해 주세요.)`;
+    }
+  } else {
+    reply = demoReply(text);
+  }
+
+  state.chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+  addMessage('ai', reply);
+  updateCostEstimate(text, reply);
+  if (state.autoTts) speakBilingual(reply);
+}
+
+async function callGemini() {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: buildSystemPrompt() }] },
+      contents: state.chatHistory,
+      generationConfig: { temperature: 0.75, maxOutputTokens: 200 }
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '다시 한 번 천천히 말해 줄래?';
+}
+
+function demoReply(userText) {
+  const d = getCurrentDay();
+  const words = d.type === 'weekday' ? (d.words || []) : getCurrentWeek().days.filter(x=>x.type==='weekday').flatMap(x=>x.words||[]);
+  const w = words[Math.floor(Math.random() * words.length)] || { en: 'apple', ko: '사과', exEn: 'I see an apple.' };
+  const lower = userText.toLowerCase();
+
+  if (lower.includes('이야기') && d.story && d.story.length) {
+    const s = d.story[0];
+    return `좋아! 첫 문장을 천천히 따라 읽어 보자.\n"${s.en.replace(/\*\*/g, '')}"\n무슨 뜻일 것 같아?`;
+  }
+  if (lower.includes('퀴즈') || lower.includes('복습')) {
+    return `퀴즈 나간다! 🎯 한국어로 "${w.ko}"는 영어로 뭘까? 첫 글자는 '${w.en[0]}'로 시작해!`;
+  }
+  const hit = words.find(item => lower.includes(item.en.toLowerCase()));
+  if (hit) {
+    return `우와, "${hit.en}(${hit.ko})"를 아주 정확하게 말했어! ⭐ 이번엔 "${hit.exEn}"도 따라 말해 볼까?`;
+  }
+  return `잘했어! 👏 이번엔 "${w.en}"(${w.ko})를 넣어서 "${w.exEn}"라고 따라 말해 보자! (※ 실제 선생님 같은 자유 대화는 우측 상단 '⚙️ API·선생님 설정'에 Gemini 키를 입력하면 바로 시작돼요!)`;
+}
+
+function updateCostEstimate(uText, aText) {
+  const inTok = 450 + state.chatHistory.length * 45 + uText.length;
+  const outTok = Math.max(45, aText.length * 1.4);
+  const turnCost = (inTok / 1e6) * 0.15 + (outTok / 1e6) * 0.60;
+  const monthly = Math.max(0.40, turnCost * 45 * 30);
+  document.getElementById('costPill').textContent = `월 예상 ~$${monthly.toFixed(2)}`;
+}
+
+// ================= SETTINGS, STRUGGLED, TIMER, PWA =================
+function updateTeacherUI() {
+  const p = PERSONAS[state.persona] || PERSONAS.friendly;
+  document.getElementById('teacherAvatar').textContent = p.avatar;
+  document.getElementById('teacherName').textContent = p.name;
+  const tag = document.getElementById('apiModeTag');
+  if (state.apiKey) {
+    tag.textContent = 'Gemini 연결됨';
+    tag.style.background = '#D1FAE5'; tag.style.color = '#065F46';
+  } else {
+    tag.textContent = '체험 모드';
+    tag.style.background = '#EEF2FF'; tag.style.color = '#3730A3';
+  }
+}
+
+function openModal(id) {
+  if (id === 'apiModal') {
+    document.getElementById('apiKeyInput').value = state.apiKey;
+    document.getElementById('modelSelect').value = state.model;
+    document.getElementById('personaSelect').value = state.persona;
+    document.getElementById('childNameInput').value = state.childName;
+  } else if (id === 'struggleModal') {
+    renderStruggleModal();
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveSettings() {
+  state.apiKey = document.getElementById('apiKeyInput').value.trim();
+  state.model = document.getElementById('modelSelect').value;
+  state.persona = document.getElementById('personaSelect').value;
+  state.childName = document.getElementById('childNameInput').value.trim();
+  localStorage.setItem('gemini_api_key', state.apiKey);
+  localStorage.setItem('gemini_model', state.model);
+  localStorage.setItem('et_persona', state.persona);
+  localStorage.setItem('et_child_name', state.childName);
+  state.chatHistory = [];
+  updateTeacherUI();
+  closeModal('apiModal');
+  addSystemNote(state.apiKey ? `${PERSONAS[state.persona].name} (${state.model}) 연결 완료!` : '설정이 저장되었어요 (무료 체험 모드).');
+  greetCurrentDay();
+}
+
+function renderStruggleModal() {
+  const list = state.struggled.filter(x => x.grade === state.grade);
+  const body = document.getElementById('struggleListBody');
+  if (!list.length) {
+    body.innerHTML = '<p class="helper-text">아직 어려워한 단어가 없어요! 단어 카드에서 「💡 도움 받음」을 누르면 이곳에 자동 저장됩니다.</p>';
+    return;
+  }
+  body.innerHTML = list.map(x => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid #E2E8F0; border-radius:9px;">
+      <div><strong>${x.en}</strong> — ${x.ko} <span style="font-size:11px; color:#64748B;">(${x.date})</span></div>
+      <button class="btn btn-sm" onclick="speakEn('${x.en}')">🔊</button>
+    </div>
+  `).join('');
+}
+
+function clearStruggled() {
+  state.struggled = state.struggled.filter(x => x.grade !== state.grade);
+  localStorage.setItem('et_struggled', JSON.stringify(state.struggled));
+  renderStruggleModal();
+  renderWorkbook();
+}
+
+function startStruggledQuiz() {
+  closeModal('struggleModal');
+  const list = state.struggled.filter(x => x.grade === state.grade);
+  if (!list.length) sendMessage('오늘 배운 단어로 재미있는 퀴즈 내주세요!');
+  else sendMessage(`제가 어려워한 단어(${list.map(x=>x.en).join(', ')})를 하나씩 힌트 주면서 퀴즈로 물어봐 주세요!`);
+}
+
+function toggleTimer() {
+  const btn = document.getElementById('timerToggleBtn');
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval); state.timerInterval = null; btn.textContent = '계속';
+  } else {
+    btn.textContent = '일시정지';
+    state.timerInterval = setInterval(() => {
+      if (state.timerSec > 0) {
+        state.timerSec--;
+        const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+        const s = String(state.timerSec % 60).padStart(2, '0');
+        document.getElementById('timerText').textContent = `${m}:${s}`;
+      } else {
+        clearInterval(state.timerInterval); state.timerInterval = null; btn.textContent = '완료!';
+        speakEn('Time is up! You did an amazing job today!');
+      }
+    }, 1000);
+  }
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+async function handleInstallClick() {
+  if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+  else openModal('installModal');
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+}
+
+// Hide PWA install button when running inside installed Android APK
+if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+  const instBtn = document.querySelector('button[onclick="handleInstallClick()"]');
+  if (instBtn) instBtn.style.display = 'none';
+}
+
+// INIT
+renderAll();
+greetCurrentDay();
+</script>
+</body>
+</html>
